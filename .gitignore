@@ -1,0 +1,15 @@
+# Keil MDK-ARM build outputs & user workspace files
+MDK-ARM/solar_tracker/
+MDK-ARM/RTE/
+MDK-ARM/DebugConfig/
+*.uvguix.*
+*.uvoptx
+*.o
+*.d
+*.crf
+*.dep
+*.lnp
+*.htm
+*.axf
+*.hex
+*.map
