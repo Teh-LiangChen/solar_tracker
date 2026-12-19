@@ -50,6 +50,8 @@ TIM_HandleTypeDef htim1;
 TIM_HandleTypeDef htim4;
 
 UART_HandleTypeDef huart3;
+UART_HandleTypeDef hlpuart1;
+
 
 /* USER CODE BEGIN PV */
 volatile uint16_t adc_dma_buf[4] = {0};
@@ -298,6 +300,22 @@ static void MX_ADC1_Init(void)
 
 }
 
+
+// Function to handle interrupts from LPUART1
+void LPUART1_IRQHandler(void){
+	uint32_t isr = LPUART1->ISR;
+	if (isr & USART_ISR_RXNE){ // Seems redundant
+		uint8_t ch = (uint8_t) LPUART1->RDR;
+		RB_Push(&rx_q, ch); // push new character onto the stack
+	}
+	
+	// Handle interrupts appropriately
+	if (isr | (USART_ISR_ORE | USART_ISR_FE | USART_ISR_NE | USART_ISR_PE)){
+		LPUART1->ICR = (USART_ICR_ORECF | USART_ICR_FECF | USART_ICR_NECF | USART_ICR_PECF); // CLEAR INTERRUPTS
+	}
+}	
+
+
 /**
   * @brief ICACHE Initialization Function
   * @param None
@@ -329,6 +347,7 @@ static void MX_ICACHE_Init(void)
   /* USER CODE END ICACHE_Init 2 */
 
 }
+
 
 /**
   * @brief SPI1 Initialization Function
