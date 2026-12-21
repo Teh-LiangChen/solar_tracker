@@ -21,6 +21,8 @@
 #define BAT_HYST_MV          50       /* Hysteresis to prevent flicker */
 #define BAT_SCALE_MIN_MV     2800     /* Pot at 0.0 V */
 #define BAT_SCALE_MAX_MV     4600     /* Pot at 3.3 V */
+#define POT_FULL_SCALE_MV    3300     /* Pot wiper voltage at full turn */
+#define BATTERY_UPDATE_MS    200      /* Re-check battery zone at 5 Hz */
 
 /* Blue LED PWM duty ticks (ARR = 999, so 1000 = 100% solid ON) */
 #define LED_PWM_FULL         1000
