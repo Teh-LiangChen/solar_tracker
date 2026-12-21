@@ -33,7 +33,7 @@
           <SLE66CMisc></SLE66CMisc>
           <SLE66AMisc></SLE66AMisc>
           <SLE66LinkerMisc></SLE66LinkerMisc>
-          <SFDFile>C:\Users\ASUS\AppData\Local\Arm\Packs\Keil\STM32L5xx_DFP\2.1.0\CMSIS\SVD\STM32L552.svd</SFDFile>
+          <SFDFile>C:\Users\ASUS\AppData\Local\Arm\Packs\Keil\STM32L5xx_DFP\2.1.0\CMSIS\SVD\STM32L552.SFR</SFDFile>
           <bCustSvd>1</bCustSvd>
           <UseEnv>0</UseEnv>
           <BinPath></BinPath>
