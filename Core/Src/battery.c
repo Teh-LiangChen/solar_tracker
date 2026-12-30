@@ -31,7 +31,7 @@ void Battery_Init(void)
 {
     last_update_tick = HAL_GetTick();
     battery_stage    = BAT_STAGE_BULK;
-    battery_mv       = 0;
+    /* battery_mv keeps its safe start value (3700) from main.c */
 }
 
 void Battery_Update(void)
@@ -51,12 +51,17 @@ void Battery_Update(void)
     uint8_t  new_stage = Battery_StageFromMv(mv);
 
     if (new_stage > battery_stage) {
-        /* Going UP a zone: switch straight away (safety first) */
-        battery_stage = new_stage;
+        /* Going UP a zone: switch straight away, but leaving LOW needs
+           an extra BAT_HYST_MV so the motor doesn't turn on and off */
+        if (battery_stage != BAT_STAGE_LOW || mv >= BAT_LOW_MV + BAT_HYST_MV) {
+            battery_stage = new_stage;
+        }
     } else if (new_stage < battery_stage) {
-        /* Going DOWN a zone: only switch if we are at least BAT_HYST_MV
-           below the line, so the LED doesn't flicker at the border */
-        if (Battery_StageFromMv(mv + BAT_HYST_MV) < battery_stage) {
+        /* Going DOWN a zone: entering LOW is immediate (protect battery).
+           Other zones wait until we are more than BAT_HYST_MV below the
+           line, so the LED doesn't flicker at the border */
+        if (new_stage == BAT_STAGE_LOW ||
+            Battery_StageFromMv(mv + BAT_HYST_MV) < battery_stage) {
             battery_stage = new_stage;
         }
     }
