@@ -28,6 +28,7 @@
 #define LED_PWM_FULL         1000
 #define LED_PWM_HALF         500
 #define LED_PWM_OFF          0
+#define LED_LOW_BLINK_MS     500      /* 0.5 s on + 0.5 s off = 1 Hz */
 
 /* Non-blocking task periods (ms) - NO HAL_Delay() allowed */
 #define LDR_SAMPLE_MS        200      /* 5 Hz */
