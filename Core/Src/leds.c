@@ -1,11 +1,61 @@
 /* Core/Src/leds.c
  * Person 3: status lights and storm button.
- * Done so far: Blue LED (PB7) shows the battery charging zone.
+ * Blue LED (PB7) shows the battery zone.
+ * Green LED (PC7), Red LED (PA9) and buzzer (PB3) show the system mode.
  */
 #include "leds.h"
 
 static uint32_t blink_tick = 0;   /* when we last flipped the blink */
 static uint8_t  blink_on   = 0;   /* 1 = light on, 0 = light off     */
+
+static uint32_t chirp_tick = 0;   /* Overvoltage chirp */
+static uint8_t  chirp_on   = 0;
+static uint32_t storm_tick = 0;   /* Storm: 1 = Red's turn, 0 = Blue's turn */
+static uint8_t  storm_red  = 0;
+static uint32_t fault_tick = 0;   /* Fault flash */
+static uint8_t  fault_on   = 0;
+
+/* Green, Red and buzzer: show the system mode (sys_state) */
+static void Leds_ShowMode(void)
+{
+    uint8_t green  = 0;           /* start with everything off */
+    uint8_t red    = 0;
+    uint8_t buzzer = 0;
+
+    /* Keep the three patterns running. Elapsed() never waits */
+    if (Elapsed(&chirp_tick, chirp_on ? CHIRP_ON_MS : CHIRP_OFF_MS)) {
+        chirp_on = !chirp_on;
+    }
+    if (Elapsed(&storm_tick, STORM_SWAP_MS)) {
+        storm_red = !storm_red;
+    }
+    if (Elapsed(&fault_tick, FAULT_FLASH_MS)) {
+        fault_on = !fault_on;
+    }
+
+    switch (sys_state) {
+    case STATE_SUN_TRACKING:
+        green = 1;
+        break;
+    case STATE_OVERVOLTAGE:
+        red    = 1;
+        buzzer = chirp_on;
+        break;
+    case STATE_STORM_STOW:
+        red = storm_red;
+        break;
+    case STATE_FAULT:
+        red    = fault_on;
+        buzzer = fault_on;
+        break;
+    default:                      /* INIT, NIGHT, BATTERY_LOW: all off */
+        break;
+    }
+
+    HAL_GPIO_WritePin(GPIOC, GPIO_PIN_7, green  ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, red    ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_3, buzzer ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
 
 /* Blue LED (PB7, TIM4 channel 2): brightness shows the battery zone.
  *   LOW         blinks at 1 Hz
@@ -43,6 +93,13 @@ static void Leds_ShowCharge(void)
         break;
     }
 
+    /* Some modes take over the Blue LED */
+    if (sys_state == STATE_STORM_STOW) {
+        duty = storm_red ? LED_PWM_OFF : LED_PWM_FULL;     /* opposite of Red */
+    } else if (sys_state == STATE_NIGHT_SLEEP || sys_state == STATE_FAULT) {
+        duty = LED_PWM_OFF;
+    }
+
     /* This lights the LED: 1000 = on, 500 = dimmer, 0 = off */
     TIM4->CCR2  = duty;
 
@@ -68,6 +125,7 @@ void Leds_Init(void)
 /* Called again and again from the main loop */
 void Leds_Update(void)
 {
+    Leds_ShowMode();
     Leds_ShowCharge();
 }
 
