@@ -15,6 +15,8 @@ static uint8_t  storm_red  = 0;
 static uint32_t fault_tick = 0;   /* Fault flash */
 static uint8_t  fault_on   = 0;
 
+static uint32_t button_tick = 0;  /* when the storm button last counted */
+
 /* Green, Red and buzzer: show the system mode (sys_state) */
 static void Leds_ShowMode(void)
 {
@@ -129,7 +131,22 @@ void Leds_Update(void)
     Leds_ShowCharge();
 }
 
-void Storm_ISR(void) {
-    storm_flag = 1;
-    Servo_Stop();
+/* Storm button (PC13). Runs inside the interrupt, so keep it short */
+void Storm_ISR(void)
+{
+    if (sys_state == STATE_STORM_STOW) {
+        return;                            /* already in storm mode */
+    }
+    if (Elapsed(&button_tick, DEBOUNCE_MS)) {
+        Servo_Stop();                      /* safety first: stop the motor */
+        storm_flag = 1;                    /* tell the FSM about the storm */
+    }
+}
+
+/* The board's button driver calls this when the blue button is pressed */
+void BSP_PB_Callback(Button_TypeDef Button)
+{
+    if (Button == BUTTON_USER) {
+        Storm_ISR();
+    }
 }
