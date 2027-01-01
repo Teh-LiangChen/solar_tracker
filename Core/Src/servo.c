@@ -1,7 +1,7 @@
 #include "servo.h"
 
 static uint32_t timestamp = 0;
-//volatile int8_t trigger = 99;
+// volatile int8_t trigger = 99;
 
 void Servo_Init(void) {
     home_limit_hit = 0;
