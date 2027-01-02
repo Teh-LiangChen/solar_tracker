@@ -28,6 +28,13 @@
 #define LED_PWM_FULL         1000
 #define LED_PWM_HALF         500
 #define LED_PWM_OFF          0
+#define LED_LOW_BLINK_MS     500      /* 0.5 s on + 0.5 s off = 1 Hz */
+
+/* Green LED, Red LED and buzzer patterns (ms) */
+#define CHIRP_ON_MS          100      /* Overvoltage: beep for 100 ms... */
+#define CHIRP_OFF_MS         900      /* ...then quiet for 900 ms */
+#define STORM_SWAP_MS        250      /* Storm: Red and Blue swap */
+#define FAULT_FLASH_MS       100      /* Fault: flash and beep at 5 Hz */
 
 /* Non-blocking task periods (ms) - NO HAL_Delay() allowed */
 #define LDR_SAMPLE_MS        200      /* 5 Hz */
