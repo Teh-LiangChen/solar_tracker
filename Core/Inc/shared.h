@@ -54,6 +54,8 @@ void Telemetry_Init(void);
 void Telemetry_Update(void);
 bool RB_Push(volatile RingBuffer_t *rb, uint8_t ch);
 bool RB_Pop(volatile RingBuffer_t *rb, uint8_t* ch);
+void cli_print_common(char *msg);
+void state_status_update();
 
 /* Person 2: Sensing & Servo Motion */
 void Sensing_Init(void);

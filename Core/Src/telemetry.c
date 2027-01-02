@@ -1,8 +1,11 @@
 /* Core/Src/telemetry.c */
 #include "telemetry.h"
 #include "string.h"
+#include <stdio.h>
 
 static void MX_LPUART1_UART_Init(void);
+void cli_print_const(const char *msg, uint16_t size);
+void cli_print_common(char *msg);
 //UART_HandleTypeDef hlpuart1;
 
 static char buffer[64] = {0};
@@ -68,11 +71,9 @@ void Telemetry_Init(void) {
           ===++=======+====         \r\n\
               ========              \r\n\
      Hello from Solar Tracker!      \r\n\
+     Type HELP to get Started      \r\n\
 # ";
-  for (int i = 0; i < (uint16_t) strlen(msg); i++)
-  {
-		LPUART1_SendChar(msg[i]);
-  }
+	cli_print_const(msg, strlen(msg));
 }
 
 
@@ -94,18 +95,6 @@ void Telemetry_Update(void) {
 			
 			if (strcmp(buffer, "RESET")==0 || strcmp(buffer, "STATUS")==0 || strcmp(buffer, "HELP")==0 ){
 				// Send back all the thing user typed
-				/*
-				char *echomsg = "You typed: ";
-				for (int i = 0; i < strlen(echomsg); i++){
-					LPUART1_SendChar(echomsg[i]);
-				}
-				for (int i = 0; i < strlen(buffer); i++){
-					LPUART1_SendChar(buffer[i]);
-				}
-				
-				LPUART1_SendChar('\r');
-				LPUART1_SendChar('\n');*/
-				
 				
 				if (strcmp(buffer, "RESET")==0){
 					HAL_NVIC_SystemReset();
@@ -114,18 +103,23 @@ void Telemetry_Update(void) {
     "Smart Solar Energy Tracking & Low-Power Storage Manager\r\n"
     "\r\n"
     "positional arguments:\r\n"
-    "  {STATUS,RESET}  available commands\r\n"
+    "  {STATUS,RESET,HELP}  available commands\r\n"
     "    STATUS        display MCU, solar tracking, and storage status\r\n"
     "    RESET         trigger an MCU system reset (HAL_NVIC_SystemReset)\r\n"
     "    HELP          show this help message and exit\r\n";
-					for (int i = 0; i < sizeof(CLI_HELP_MSG); i++){
-					LPUART1_SendChar(CLI_HELP_MSG[i]);
-				}
+					cli_print_const(CLI_HELP_MSG, strlen(CLI_HELP_MSG));
 				}else if (strcmp(buffer, "STATUS")==0){
+					cli_print_common("CURRENT STATUS\r\n");
 					
+					state_status_update();
+					cli_print_common("[Storm]            \r\n");
+					cli_print_common("[Battery]          \r\n"); // replace with battery_status_update
+					cli_print_common("[Azimuth Position] \r\n");
+					cli_print_common("[Light Position]   \r\n");
 				}
 			}
 			
+			// New prompt
 			LPUART1_SendChar('\r');
 			LPUART1_SendChar('\n');
 			LPUART1_SendChar('#');
@@ -139,6 +133,19 @@ void Telemetry_Update(void) {
 		
 	}
 }
+
+void cli_print_const(const char *msg, uint16_t size){
+	for (int i = 0; i < size; i++){
+		LPUART1_SendChar(msg[i]);
+	}
+}
+
+void cli_print_common(char *msg){
+	for (int i = 0; i < (uint16_t) strlen(msg); i++){
+		LPUART1_SendChar(msg[i]);
+	}
+}
+
 
 /**
   * @brief LPUART1 Initialization Function
